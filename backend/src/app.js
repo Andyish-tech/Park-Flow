@@ -8,6 +8,7 @@ import { swaggerSpec } from './config/swagger.js';
 import { checkDatabaseConnection } from './config/database.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { createHealthRouter } from './routes/health.routes.js';
+import authRoutes from './modules/auth/auth.routes.js';
 
 export function createApp({ checkDatabase = checkDatabaseConnection } = {}) {
   const app = express();
@@ -31,6 +32,7 @@ export function createApp({ checkDatabase = checkDatabaseConnection } = {}) {
 
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
   app.use('/api/v1', createHealthRouter(checkDatabase));
+  app.use('/api/v1/auth', authRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;
