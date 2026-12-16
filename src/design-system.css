@@ -85,6 +85,26 @@ h1, h2, h3, .brand, .brand-symbol, .stat-copy b,
 .design-status { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .design-status i { width: 8px; height: 8px; border-radius: 50%; }
 
+/* Desktop navigation uses the supplied chevron control to show rail state. */
+.nav-icon-desktop { display: inline-flex; transition: transform .18s ease; }
+.nav-icon-desktop.is-expanded { transform: rotate(180deg); }
+.nav-icon-mobile { display: none; }
+@media (min-width: 641px) {
+  .rail.rail-expanded { width: 238px; align-items: stretch; padding: 18px 15px 14px; }
+  .rail.rail-expanded .brand>b { display: block; }
+  .rail.rail-expanded .rail-group { gap: 4px; }
+  .rail.rail-expanded .rail-group .rail-label { display: block; writing-mode: initial; transform: none; text-align: left; margin: 0 0 7px 10px; }
+  .rail.rail-expanded .rail-label { writing-mode: initial; transform: none; margin: 14px 0 8px 10px; }
+  .rail.rail-expanded .rail-link { width: 100%; justify-content: flex-start; gap: 13px; padding: 0 13px; }
+  .rail.rail-expanded .rail-link span { display: inline; font-size: 12px; font-weight: 600; }
+  .rail.rail-expanded .rail-avatar { margin-left: 5px; }
+  .main-area-expanded { margin-left: 238px; }
+}
+@media (max-width: 640px) {
+  .nav-icon-desktop { display: none; }
+  .nav-icon-mobile { display: inline-flex; }
+}
+
 @media (max-width: 760px) {
   .slots-toolbar { grid-template-columns: 1fr; }
 }
