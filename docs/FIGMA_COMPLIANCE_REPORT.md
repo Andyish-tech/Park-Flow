@@ -55,10 +55,20 @@ The existing frontend was inspected in `src/main.jsx`, `src/styles.css`, `index.
 
 ## Initial assessment
 
+At baseline, the frontend was incomplete: login and most screens were missing or placeholders, and parking capacity data did not match the reference.
+
 ## Final implementation and verification
 
-The app now starts at login and includes Dashboard, Parking Slots, Vehicle Entry, Active Sessions, Reports, Settings, and Help, with demo navigation and state updates. The Owner role is selected by default so all owner workflow pages are immediately discoverable; role selection is available at login. The implementation uses local sample data and browser state, without a backend or durable database.
+The app now starts at login and includes Dashboard, Parking Slots, Vehicle Entry, Active Sessions, Reports, Settings, and Help, with demo navigation and state updates. Attendant is selected by default, and attendants can open Parking Slots; the profile menu allows switching to Owner to view Reports. The implementation uses local sample data and browser state, without a backend or durable database.
 
 The production build passed with `npm run build` (Vite 8.4.4). `git diff --check` reported one extra blank line at the end of `src/main.jsx`, which was removed before commit. The project has no lint or test scripts and no test suite configured, so those checks could not be run. The login and dashboard were inspected in the running browser; the visible dashboard showed the corrected 48/18/30 totals. Exact 1440, 768, and 375-pixel responsive checks and individual rendered-page checks for every workflow remain outstanding.
 
-Recommended next improvements: connect authentication, role permissions, parking/session persistence and report data to a backend; implement real camera capture behind an explicit browser permission; run a keyboard/screen-reader accessibility review; and capture screenshots at the three requested CSS widths when viewport controls are available.
+## Follow-up review for attendant acceptance criteria
+
+The user reported that some pages appeared blank. Running the app from the Park Flow folder exposed two runtime render errors that a production build could not catch: Parking Slots and Reports each referenced an undefined `occ` variable. Both now use the supplied occupied-space count. The dashboard also provides a Vehicle Exit shortcut, the Parking Slots page has a vehicle-type filter and visible selected-slot treatment, and Active Sessions displays entry photo and parking-duration columns. Vehicle photo selection is passed into the new session record and previewed locally.
+
+The default demo role is Attendant. In a browser review at approximately 835×810, login, Dashboard, Parking Slots, Vehicle Entry, Active Sessions, Reports, Settings, and Help all rendered. The 48/18/30 facility counts were visible. A sample vehicle (`RAZ 204 B`) was registered to A01 and appeared as active ticket PF-1049 with a check-out action. Build passed after these fixes. The project preview now runs from the requested Park Flow folder at `http://localhost:5173/`.
+
+The UI now uses Plus Jakarta Sans, flat colors without gradients, small borders, consistent buttons and inputs, and restrained status colors. The Help page's Design System dialog shows the primary and secondary palette, typography sizes, button examples, a form field, status indicators, and reusable components.
+
+Recommended next improvements: connect authentication, role permissions, parking/session persistence and report data to a backend; implement real camera capture behind an explicit browser permission; run a keyboard/screen-reader accessibility review; and capture screenshots at 1440, 768, and 375 CSS pixels. These exact viewport sizes were not verified in this pass.
