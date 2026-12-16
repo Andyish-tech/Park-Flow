@@ -93,12 +93,12 @@ try {
       update: {
         facilityId: facility.id, vehicleId: vehicle.id, parkingSlotId: slot.id,
         attendantId: savedUsers.ATTENDANT.id, status: 'ACTIVE', entryTime,
-        activeVehicleKey: vehicle.id, activeSlotKey: slot.id, exitTime: null,
+        activeVehicleKey: vehicle.registrationNumber, activeSlotKey: slot.id, exitTime: null,
       },
       create: {
         ticketReference: sample.ticketReference, facilityId: facility.id,
         vehicleId: vehicle.id, parkingSlotId: slot.id, attendantId: savedUsers.ATTENDANT.id,
-        status: 'ACTIVE', entryTime, activeVehicleKey: vehicle.id, activeSlotKey: slot.id,
+        status: 'ACTIVE', entryTime, activeVehicleKey: vehicle.registrationNumber, activeSlotKey: slot.id,
       },
     });
   }
@@ -146,3 +146,4 @@ try {
 } finally {
   await prisma.$disconnect();
 }
+
