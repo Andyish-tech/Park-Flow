@@ -13,6 +13,44 @@ const sessionInclude = {
   payments: { select: { id: true, paymentReference: true, status: true, amount: true, method: true, transactionDate: true }, orderBy: { transactionDate: 'desc' } },
 };
 
+export async function createCheckoutSnapshot(db, session, now = new Date()) {
+  const rules = await db.pricingRule.findMany({
+    where: {
+      facilityId: session.facilityId,
+      active: true,
+      effectiveDate: { lte: now },
+      OR: [{ effectiveUntil: null }, { effectiveUntil: { gt: now } }],
+      AND: [{ OR: [{ vehicleType: session.vehicle.vehicleType }, { vehicleType: null }] }],
+    },
+    orderBy: { effectiveDate: 'desc' },
+  });
+  const pricingRule = rules.find((rule) => rule.vehicleType === session.vehicle.vehicleType) ?? rules.find((rule) => rule.vehicleType === null);
+  if (!pricingRule) throw new AppError(422, 'PRICING_RULE_NOT_FOUND', 'No active pricing rule applies to this vehicle at this facility.');
+  const charge = calculateParkingCharge({
+    entryTime: session.entryTime,
+    exitTime: now,
+    hourlyRate: pricingRule.hourlyRate,
+    minimumCharge: pricingRule.minimumCharge,
+    minimumBillableDuration: pricingRule.minimumBillableDuration,
+    graceMinutes: pricingRule.graceMinutes,
+  });
+  return {
+    sessionId: session.id,
+    ticketReference: session.ticketReference,
+    facility: session.facility,
+    vehicle: session.vehicle,
+    parkingSlot: session.parkingSlot,
+    entryTime: session.entryTime,
+    checkoutTime: now.toISOString(),
+    durationMinutes: charge.durationMinutes,
+    billableMinutes: charge.billableMinutes,
+    hourlyRate: pricingRule.hourlyRate,
+    minimumCharge: pricingRule.minimumCharge,
+    currency: pricingRule.currency,
+    amountDue: charge.amount,
+    pricingRuleId: pricingRule.id,
+  };
+}
 export function createSessionService(db = prisma, clock = () => new Date()) {
   return {
     async list(user, filters, { activeOnly = false } = {}) {
@@ -40,44 +78,9 @@ export function createSessionService(db = prisma, clock = () => new Date()) {
     async checkoutPreview(user, sessionId, facilityId) {
       const session = await this.get(user, sessionId, facilityId);
       if (session.status !== 'ACTIVE') throw new AppError(409, 'SESSION_NOT_ACTIVE', 'Only an active parking session can be checked out.');
-      const now = clock();
-      const rules = await db.pricingRule.findMany({
-        where: {
-          facilityId: session.facilityId,
-          active: true,
-          effectiveDate: { lte: now },
-          OR: [{ effectiveUntil: null }, { effectiveUntil: { gt: now } }],
-          AND: [{ OR: [{ vehicleType: session.vehicle.vehicleType }, { vehicleType: null }] }],
-        },
-        orderBy: { effectiveDate: 'desc' },
-      });
-      const pricingRule = rules.find((rule) => rule.vehicleType === session.vehicle.vehicleType) ?? rules.find((rule) => rule.vehicleType === null);
-      if (!pricingRule) throw new AppError(422, 'PRICING_RULE_NOT_FOUND', 'No active pricing rule applies to this vehicle at this facility.');
-      const charge = calculateParkingCharge({
-        entryTime: session.entryTime,
-        exitTime: now,
-        hourlyRate: pricingRule.hourlyRate,
-        minimumCharge: pricingRule.minimumCharge,
-        minimumBillableDuration: pricingRule.minimumBillableDuration,
-        graceMinutes: pricingRule.graceMinutes,
-      });
-      return {
-        sessionId: session.id,
-        ticketReference: session.ticketReference,
-        facility: session.facility,
-        vehicle: session.vehicle,
-        parkingSlot: session.parkingSlot,
-        entryTime: session.entryTime,
-        checkoutTime: now.toISOString(),
-        durationMinutes: charge.durationMinutes,
-        billableMinutes: charge.billableMinutes,
-        hourlyRate: pricingRule.hourlyRate,
-        minimumCharge: pricingRule.minimumCharge,
-        currency: pricingRule.currency,
-        amountDue: charge.amount,
-        pricingRuleId: pricingRule.id,
-      };
+      return createCheckoutSnapshot(db, session, clock());
     },
   };
 }
+
 
