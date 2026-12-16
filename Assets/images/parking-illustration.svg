@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" fill="none">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#d5e3e4" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-20%" y="-25%" width="140%" height="155%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#49677a" flood-opacity=".16"/>
+    </filter>
+    <g id="car-blue">
+      <rect x="-22" y="-37" width="44" height="74" rx="17" fill="#5689dc"/>
+      <path d="M-16-20Q-16-27-9-29H9Q16-27 16-20V17Q16 24 9 26H-9Q-16 24-16 17V-20Z" fill="#dcecf1"/>
+      <path d="M-13-16Q0-22 13-16V-4H-13V-16ZM-13 1H13V15Q0 21-13 15V1Z" fill="#274a6b"/>
+      <path d="M-20-22h-4m24 0h4M-20 21h-4m24 0h4" stroke="#d8e8ee" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-14-32h7m14 0h7M-14 32h7m14 0h7" stroke="#eef7f7" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <g id="car-teal">
+      <rect x="-22" y="-37" width="44" height="74" rx="17" fill="#48ae9b"/>
+      <path d="M-16-20Q-16-27-9-29H9Q16-27 16-20V17Q16 24 9 26H-9Q-16 24-16 17V-20Z" fill="#e0f0ed"/>
+      <path d="M-13-16Q0-22 13-16V-4H-13V-16ZM-13 1H13V15Q0 21-13 15V1Z" fill="#285368"/>
+      <path d="M-20-22h-4m24 0h4M-20 21h-4m24 0h4" stroke="#d8e8ee" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-14-32h7m14 0h7M-14 32h7m14 0h7" stroke="#eff8f5" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="720" height="440" fill="url(#grid)" opacity=".72"/>
+  <g filter="url(#shadow)" transform="translate(78 48) rotate(-28 282 166)">
+    <rect x="24" y="18" width="516" height="296" rx="32" fill="#e8f0f2" stroke="#b6cbd0" stroke-width="2"/>
+    <path d="M39 165H525" stroke="#98b2be" stroke-width="2" stroke-dasharray="12 12"/>
+    <path d="M105 22v112m94-112v112m94-112v112m94-112v112m94-112v112M105 180v110m94-110v110m94-110v110m94-110v110m94-110v110" stroke="#83a2b4" stroke-width="3"/>
+    <use href="#car-teal" x="151" y="77"/>
+    <use href="#car-blue" x="339" y="77"/>
+    <use href="#car-teal" x="245" y="242"/>
+    <use href="#car-blue" x="433" y="242"/>
+  </g>
+</svg>

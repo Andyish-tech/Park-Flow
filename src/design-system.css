@@ -90,8 +90,10 @@ h1, h2, h3, .brand, .brand-symbol, .stat-copy b,
 .nav-icon-desktop.is-expanded { transform: rotate(180deg); }
 .nav-icon-mobile { display: none; }
 @media (min-width: 641px) {
+  .rail > .brand { justify-content: center; width: 100%; }
+  .rail > .brand > b { display: block; font-size: 9px; }
   .rail.rail-expanded { width: 238px; align-items: stretch; padding: 18px 15px 14px; }
-  .rail.rail-expanded .brand>b { display: block; }
+  .rail.rail-expanded .brand>b { display: block; font-size: 14px; }
   .rail.rail-expanded .rail-group { gap: 4px; }
   .rail.rail-expanded .rail-group .rail-label { display: block; writing-mode: initial; transform: none; text-align: left; margin: 0 0 7px 10px; }
   .rail.rail-expanded .rail-label { writing-mode: initial; transform: none; margin: 14px 0 8px 10px; }
@@ -103,6 +105,7 @@ h1, h2, h3, .brand, .brand-symbol, .stat-copy b,
 @media (max-width: 640px) {
   .nav-icon-desktop { display: none; }
   .nav-icon-mobile { display: inline-flex; }
+  .rail.rail-open > .brand > b { display: block; font-size: 14px; }
 }
 
 @media (max-width: 760px) {
