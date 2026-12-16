@@ -1,0 +1,208 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  MANAGER
+  ATTENDANT
+  CASHIER
+}
+
+enum SlotStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+  RESERVED
+}
+
+enum VehicleType {
+  MOTORCYCLE
+  CAR
+  SUV
+  VAN
+  TRUCK
+  OTHER
+}
+
+enum SessionStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  MOBILE_MONEY
+  OTHER
+}
+
+model User {
+  id                String           @id @default(cuid()) @db.VarChar(30)
+  name              String           @db.VarChar(120)
+  email             String           @unique @db.VarChar(191)
+  phone             String?          @unique @db.VarChar(32)
+  passwordHash      String           @db.VarChar(255)
+  role              UserRole         @default(ATTENDANT)
+  isActive          Boolean          @default(true)
+  facilityId        String?          @db.VarChar(30)
+  facility          Facility?        @relation(fields: [facilityId], references: [id], onDelete: SetNull)
+  checkedInSessions ParkingSession[] @relation("SessionCheckInUser")
+  checkedOutSessions ParkingSession[] @relation("SessionCheckOutUser")
+  payments          Payment[]
+  auditLogs         AuditLog[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([facilityId, role, isActive])
+  @@map("users")
+}
+
+model Facility {
+  id           String         @id @default(cuid()) @db.VarChar(30)
+  name         String         @db.VarChar(150)
+  code         String         @unique @db.VarChar(40)
+  address      String         @db.VarChar(255)
+  timezone     String         @default("UTC") @db.VarChar(64)
+  isActive     Boolean        @default(true)
+  users        User[]
+  parkingSlots ParkingSlot[]
+  vehicles     Vehicle[]
+  sessions     ParkingSession[]
+  pricingRules PricingRule[]
+  auditLogs    AuditLog[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([isActive, name])
+  @@map("facilities")
+}
+
+model ParkingSlot {
+  id        String         @id @default(cuid()) @db.VarChar(30)
+  facilityId String        @db.VarChar(30)
+  facility  Facility       @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  code      String         @db.VarChar(30)
+  status    SlotStatus     @default(AVAILABLE)
+  vehicleType VehicleType?
+  sessions  ParkingSession[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([facilityId, code])
+  @@index([facilityId, status])
+  @@map("parking_slots")
+}
+
+model Vehicle {
+  id           String           @id @default(cuid()) @db.VarChar(30)
+  facilityId   String           @db.VarChar(30)
+  facility     Facility         @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  plateNumber  String           @db.VarChar(24)
+  type         VehicleType
+  phoneNumber  String?          @db.VarChar(32)
+  sessions     ParkingSession[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@unique([facilityId, plateNumber])
+  @@index([facilityId, type])
+  @@map("vehicles")
+}
+
+model ParkingSession {
+  id             String        @id @default(cuid()) @db.VarChar(30)
+  ticketNumber   String        @unique @db.VarChar(40)
+  facilityId     String        @db.VarChar(30)
+  facility       Facility      @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+  vehicleId      String        @db.VarChar(30)
+  vehicle        Vehicle       @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  parkingSlotId  String        @db.VarChar(30)
+  parkingSlot    ParkingSlot   @relation(fields: [parkingSlotId], references: [id], onDelete: Restrict)
+  checkedInById  String?       @db.VarChar(30)
+  checkedInBy    User?         @relation("SessionCheckInUser", fields: [checkedInById], references: [id], onDelete: SetNull)
+  checkedOutById String?       @db.VarChar(30)
+  checkedOutBy   User?         @relation("SessionCheckOutUser", fields: [checkedOutById], references: [id], onDelete: SetNull)
+  status         SessionStatus @default(ACTIVE)
+  entryTime      DateTime      @default(now())
+  exitTime       DateTime?
+  entryPhotoPath String?       @db.VarChar(500)
+  exitPhotoPath  String?       @db.VarChar(500)
+  payment        Payment?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([facilityId, status, entryTime])
+  @@index([vehicleId, entryTime])
+  @@index([parkingSlotId, status])
+  @@map("parking_sessions")
+}
+
+model Payment {
+  id              String        @id @default(cuid()) @db.VarChar(30)
+  sessionId       String        @unique @db.VarChar(30)
+  session         ParkingSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  processedById   String?       @db.VarChar(30)
+  processedBy     User?         @relation(fields: [processedById], references: [id], onDelete: SetNull)
+  amount          Decimal       @db.Decimal(12, 2)
+  currency        String        @default("RWF") @db.Char(3)
+  method          PaymentMethod
+  status          PaymentStatus @default(PENDING)
+  transactionRef  String?       @unique @db.VarChar(100)
+  paidAt          DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@map("payments")
+}
+
+model PricingRule {
+  id            String      @id @default(cuid()) @db.VarChar(30)
+  facilityId    String      @db.VarChar(30)
+  facility      Facility    @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  name          String      @db.VarChar(120)
+  vehicleType   VehicleType?
+  ratePerHour   Decimal     @db.Decimal(12, 2)
+  currency      String      @default("RWF") @db.Char(3)
+  graceMinutes  Int         @default(0)
+  isActive      Boolean     @default(true)
+  effectiveFrom DateTime    @default(now())
+  effectiveUntil DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([facilityId, isActive, vehicleType])
+  @@map("pricing_rules")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid()) @db.VarChar(30)
+  facilityId String?  @db.VarChar(30)
+  facility   Facility? @relation(fields: [facilityId], references: [id], onDelete: SetNull)
+  userId     String?  @db.VarChar(30)
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String   @db.VarChar(100)
+  entityType String   @db.VarChar(100)
+  entityId   String?  @db.VarChar(64)
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([facilityId, createdAt])
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}

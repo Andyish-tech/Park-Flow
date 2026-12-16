@@ -1,0 +1,2 @@
+# Prisma migration history starts with the MySQL provider.
+provider = "mysql"
