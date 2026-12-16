@@ -73,6 +73,10 @@ h1, h2, h3, .brand, .brand-symbol, .stat-copy b,
 
 .session-photo { width: 38px; height: 28px; object-fit: cover; border: 1px solid var(--pf-border); border-radius: 5px; vertical-align: middle; }
 .photo-empty { color: var(--pf-muted-ink); font-size: 10px; }
+.asset-icon { display: inline-block; width: var(--asset-size, 18px); height: var(--asset-size, 18px); flex: none; background-color: currentColor; -webkit-mask: var(--asset-file) center / contain no-repeat; mask: var(--asset-file) center / contain no-repeat; }
+.rail-link .asset-icon { display: inline-block; }
+.car-top-view { width: 18px; height: 30px; object-fit: contain; }
+.slot-car-top-view { width: 15px; height: 25px; object-fit: contain; }
 .design-specs { display: grid; gap: 12px; padding: 0 22px 4px; }
 .design-specs > div { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 10px; color: var(--pf-muted-ink); font-size: 11px; }
 .design-specs > div > b { color: var(--pf-ink); font-size: 11px; }

@@ -71,4 +71,8 @@ The default demo role is Attendant. In a browser review at approximately 835×81
 
 The UI now uses Plus Jakarta Sans, flat colors without gradients, small borders, consistent buttons and inputs, and restrained status colors. The Help page's Design System dialog shows the primary and secondary palette, typography sizes, button examples, a form field, status indicators, and reusable components.
 
+## Supplied asset integration
+
+The supplied `Assets/icons` SVGs now drive the sidebar navigation, header search/menu/notifications, filters, upload/download, account actions, status marks, and selected workflow actions. The supplied `Assets/images/car-top-view.svg` renders occupied bays on both parking maps. Assets are copied to `public/assets` so Vite includes them in the production build while the originals remain in `Assets`.
+
 Recommended next improvements: connect authentication, role permissions, parking/session persistence and report data to a backend; implement real camera capture behind an explicit browser permission; run a keyboard/screen-reader accessibility review; and capture screenshots at 1440, 768, and 375 CSS pixels. These exact viewport sizes were not verified in this pass.
