@@ -1,0 +1,26 @@
+{
+  "info": {
+    "name": "ParkFlow API",
+    "description": "Task A1 starter collection for checking API health.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/health"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

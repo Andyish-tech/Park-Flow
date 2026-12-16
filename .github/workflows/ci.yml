@@ -1,0 +1,52 @@
+name: ParkFlow CI
+
+on:
+  push:
+    branches: [main, day2-backend, A1]
+  pull_request:
+    branches: [main, day2-backend]
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+
+  backend:
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      PORT: 5000
+      DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/parkflow
+      FRONTEND_URL: http://localhost:5173
+      JWT_SECRET: ci-only-secret-value-that-has-more-than-32-characters
+      JWT_EXPIRES_IN: 1d
+      UPLOAD_DIR: uploads/vehicles
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+        working-directory: backend
+      - run: npm run db:generate
+        working-directory: backend
+      - run: npm run lint
+        working-directory: backend
+      - run: npm test
+        working-directory: backend
+      - run: npm run db:validate
+        working-directory: backend
