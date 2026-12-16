@@ -1,0 +1,4 @@
+import React from 'react';
+import { CircleHelp, SlidersHorizontal } from 'lucide-react';
+function HelpPage({onDesign}){return <><section className="subpage-head"><div><h1>Help and Support</h1><p>Learn the core ParkFlow workflows and explore the prototype.</p></div></section><section className="card help-card"><div className="help-icon"><CircleHelp size={20}/></div><h2>Using ParkFlow</h2><ul><li>Open the account menu to switch between Owner, Manager, Attendant, and Cashier.</li><li>Use Owner to walk through every screen, including registration and reports.</li><li>Use Sign out to return to the demo login, validation, and password help.</li><li>All parking activity and profile changes are local to this preview and reset on reload.</li></ul><button className="secondary design-system-button" onClick={onDesign}><SlidersHorizontal size={16}/> View Design System</button></section></>}
+export default HelpPage;

@@ -1,0 +1,1 @@
+`global.css`, `layout.css`, and `variables.css` retain the original style order. Responsive breakpoints stay next to their component rules so the desktop and mobile behaviors can be reviewed together.
