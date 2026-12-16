@@ -40,6 +40,9 @@ export function createApp({ checkDatabase = checkDatabaseConnection } = {}) {
   app.use('/api/v1', pricingRoutes);
   app.use('/api/v1', sessionRoutes);
   app.use('/api/v1', paymentRoutes);
+  app.use('/api/v1', dashboardRoutes);
+  app.use('/api/v1/reports', reportRoutes);
+  app.use('/api/v1/audit-logs', auditRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;
@@ -55,4 +58,8 @@ import pricingRoutes from './modules/pricing/pricing.routes.js';
 import sessionRoutes from './modules/sessions/session.routes.js';
 
 import paymentRoutes from './modules/payments/payment.routes.js';
+
+import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
+import reportRoutes from './modules/reports/report.routes.js';
+import auditRoutes from './modules/audit-logs/audit.routes.js';
 

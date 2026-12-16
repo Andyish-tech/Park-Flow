@@ -18,6 +18,7 @@ function serviceFor({ status = 'ACTIVE', rules = [{ id: 'rule-1', vehicleType: '
     facility: { findUnique: jest.fn(async () => ({ id: 'facility-1', status: 'ACTIVE' })) },
     parkingSession: { findFirst: jest.fn(async () => ({ ...session, status })) },
     pricingRule: { findMany: jest.fn(async () => rules) },
+    auditLog: { create: jest.fn(async () => ({})) },
   };
   return { service: createSessionService(db, () => now), db };
 }
@@ -43,3 +44,4 @@ describe('checkout preview service', () => {
       .rejects.toMatchObject({ status: 422, code: 'PRICING_RULE_NOT_FOUND' });
   });
 });
+

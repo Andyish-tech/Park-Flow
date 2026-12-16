@@ -3,6 +3,7 @@ import { assertFacilityAccess } from '../../services/facility-access.service.js'
 import { AppError } from '../../utils/AppError.js';
 import { pageResult } from '../../utils/pagination.js';
 import { calculateParkingCharge } from '../../utils/pricing.js';
+import { recordAudit } from '../../services/audit.service.js';
 
 const sessionInclude = {
   facility: { select: { id: true, name: true, timezone: true } },
@@ -78,9 +79,13 @@ export function createSessionService(db = prisma, clock = () => new Date()) {
     async checkoutPreview(user, sessionId, facilityId) {
       const session = await this.get(user, sessionId, facilityId);
       if (session.status !== 'ACTIVE') throw new AppError(409, 'SESSION_NOT_ACTIVE', 'Only an active parking session can be checked out.');
-      return createCheckoutSnapshot(db, session, clock());
+      const snapshot = await createCheckoutSnapshot(db, session, clock());
+      await recordAudit({ userId: user.id, facilityId: session.facilityId, action: 'CHECKOUT_INITIATED', entityType: 'ParkingSession', entityId: session.id, description: 'Checkout was initiated.', metadata: { durationMinutes: snapshot.durationMinutes, amountDue: snapshot.amountDue, currency: snapshot.currency } }, db);
+      return snapshot;
     },
   };
 }
+
+
 
 
