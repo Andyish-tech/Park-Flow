@@ -37,6 +37,8 @@ export function createApp({ checkDatabase = checkDatabaseConnection } = {}) {
   app.use('/api/v1/users', userRoutes);
   app.use('/api/v1', parkingSlotRoutes);
   app.use('/api/v1', vehicleRoutes);
+  app.use('/api/v1', pricingRoutes);
+  app.use('/api/v1', sessionRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;
@@ -47,4 +49,7 @@ import facilityRoutes from './modules/facilities/facility.routes.js';
 import userRoutes from './modules/users/user.routes.js';
 import parkingSlotRoutes from './modules/parking-slots/slot.routes.js';
 import vehicleRoutes from './modules/vehicles/vehicle.routes.js';
+
+import pricingRoutes from './modules/pricing/pricing.routes.js';
+import sessionRoutes from './modules/sessions/session.routes.js';
 
