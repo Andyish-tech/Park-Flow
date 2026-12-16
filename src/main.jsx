@@ -1,0 +1,88 @@
+import React, { useMemo, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import {
+  Activity, ArrowDownRight, ArrowRight, Bell, CarFront, Check, CheckCircle2,
+  ChevronDown, CircleHelp, Clock3, LayoutDashboard, MapPin, Menu, Plus,
+  Search, Settings, SlidersHorizontal, X, ParkingSquare, LogOut, UserRound,
+  CalendarDays, MoreHorizontal, TicketCheck
+} from 'lucide-react';
+import './styles.css';
+
+const seedBays = [
+  ['A01','available'],['A02','occupied','RAD 123 A','Sedan','09:08 AM'],['A03','available'],['A04','occupied','RAE 456 B','SUV','08:59 AM'],
+  ['B01','occupied','RAB 789 C','Motorcycle','08:50 AM'],['B02','available'],['B03','occupied','RAF 241 D','Sedan','08:41 AM'],['B04','available'],
+  ['C01','available'],['C02','occupied','RAG 608 A','Hatchback','08:35 AM'],['C03','available'],['C04','occupied','RAC 318 C','SUV','08:27 AM'],
+  ['D01','occupied','RAH 278 C','Sedan','08:20 AM'],['D02','occupied','RAJ 291 D','Hatchback','08:13 AM'],['D03','available'],['D04','occupied','RAK 304 A','Sedan','08:06 AM'],
+  ['E01','occupied','RAL 317 B','SUV','07:58 AM'],['E02','available'],['E03','occupied','RAM 330 C','Sedan','07:45 AM'],['E04','occupied','RAB 343 D','Hatchback','07:33 AM'],
+  ['F01','available'],['F02','occupied','RAC 356 A','Sedan','07:21 AM'],['F03','occupied','RAD 369 B','SUV','07:14 AM'],['F04','available']
+].map(([id,status,plate,type,time])=>({id,status,plate,type,time}));
+
+const icons = { Dashboard:LayoutDashboard, 'Vehicle Entry':CarFront, 'Active Sessions':Clock3, Settings, 'Help and Support':CircleHelp };
+const arrivalData = [2,7,6,7,7,1];
+const arrivalTimes = ['04:00','05:00','06:00','07:00','08:00','09:00'];
+
+function IconButton({children,label,...props}) { return <button className="icon-button" aria-label={label} {...props}>{children}</button>; }
+function App() {
+  const [page,setPage] = useState('Dashboard');
+  const [filter,setFilter] = useState('All Slots');
+  const [floor,setFloor] = useState('Ground level');
+  const [facility,setFacility] = useState('Kigali City Parking');
+  const [selected,setSelected] = useState(null);
+  const [modal,setModal] = useState(false);
+  const [search,setSearch] = useState('');
+  const [mobileNav,setMobileNav] = useState(false);
+  const [notifications,setNotifications] = useState(false);
+  const [profile,setProfile] = useState(false);
+  const [bays,setBays] = useState(seedBays);
+  const [form,setForm] = useState({plate:'',vehicle:'Sedan',owner:'',bay:''});
+  const occupied = bays.filter(x=>x.status==='occupied').length;
+  const available = bays.length-occupied;
+  const visibleBays = useMemo(()=>bays.filter(b=> (filter==='All Slots'||(filter==='Available'?b.status==='available':b.status==='occupied')) && (!search || `${b.id} ${b.plate||''}`.toLowerCase().includes(search.toLowerCase()))),[bays,filter,search]);
+  const shownSessions = bays.filter(b=>b.status==='occupied').filter(b=>!search||`${b.plate} ${b.id}`.toLowerCase().includes(search.toLowerCase()));
+  function submitVehicle(e){ e.preventDefault(); if(!form.plate) return; let bayId=form.bay||bays.find(b=>b.status==='available')?.id; if(!bayId){window.alert('There are no available spaces at this facility.');return;} setBays(prev=>prev.map(b=>b.id===bayId?{...b,status:'occupied',plate:form.plate.toUpperCase(),type:form.vehicle,time:'09:16 AM'}:b)); setModal(false);setPage('Dashboard');setSelected(bays.find(b=>b.id===bayId));setForm({plate:'',vehicle:'Sedan',owner:'',bay:''}); }
+  const startRegistration=()=>{setPage('Vehicle Entry');setModal(true)};
+  const navItems=['Dashboard','Vehicle Entry','Active Sessions'];
+  return <div className="app-shell">
+    <aside className={`rail ${mobileNav?'rail-open':''}`}>
+      <div className="brand-mark" aria-label="ParkFlow">P<span>F</span></div>
+      <div className="rail-group"><span className="rail-label">WORKSPACE</span>{navItems.map(item=>{let I=icons[item]; return <button key={item} onClick={()=>{setPage(item);setMobileNav(false);if(item==='Vehicle Entry')setModal(true)}} className={`rail-link ${page===item?'active':''}`} title={item}><I size={19}/><span>{item}</span></button>})}</div>
+      <div className="rail-spacer"/><span className="rail-label">PREFERENCES</span>{['Settings','Help and Support'].map(item=>{let I=icons[item]; return <button key={item} onClick={()=>{setPage(item);setMobileNav(false)}} className={`rail-link ${page===item?'active':''}`} title={item}><I size={19}/><span>{item}</span></button>})}
+      <button className="rail-avatar" title="Alex Mugisha" onClick={()=>setProfile(!profile)}>AM</button>
+    </aside>
+    {mobileNav&&<button className="nav-scrim" onClick={()=>setMobileNav(false)} aria-label="Close menu"/>}
+    <main className="main-area">
+      <header className="topbar">
+        <div className="crumbs"><IconButton label="Open navigation" onClick={()=>setMobileNav(!mobileNav)}><Menu size={18}/></IconButton><span className="crumb-brand">ParkFlow</span><span className="crumb-sep">›</span><strong>{page==='Dashboard'?'Dashboard':page}</strong></div>
+        <div className="topbar-right"><label className="searchbox"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search plates or bays"/><kbd>⌘ K</kbd></label><div className="popover-wrap"><IconButton label="Notifications" onClick={()=>setNotifications(!notifications)}><Bell size={18}/><i className="notification-dot"/></IconButton>{notifications&&<div className="popover"><strong>Notifications</strong><p className="muted">You're all caught up.</p></div>}</div><div className="profile-wrap"><button className="profile-button" onClick={()=>setProfile(!profile)}><span className="avatar">AM</span><span className="profile-copy"><b>Alex Mugisha</b><small>Attendant</small></span><ChevronDown size={15}/></button>{profile&&<div className="popover profile-menu"><b>Alex Mugisha</b><small className="muted">Attendant · Kigali City Parking</small><button onClick={()=>setPage('Settings')}><UserRound size={15}/> Profile settings</button><button onClick={()=>setProfile(false)}><LogOut size={15}/> Sign out</button></div>}</div></div>
+      </header>
+      <div className="page-content">
+        {page==='Dashboard'?<>
+          <section className="welcome-row"><div><div className="eyebrow">WEDNESDAY · 16 DECEMBER 2026</div><h1>Good morning, Alex!</h1><p>Here's what's happening in your parking facility today.</p></div><div className="welcome-actions"><span className="date-chip"><CalendarDays size={16}/> Wed, 16 Dec 2026</span><button className="primary" onClick={()=>setModal(true)}><Plus size={18}/> Register Vehicle</button></div></section>
+          <section className="stats-grid">
+            <StatCard title="Total Parking Spaces" value={bays.length} icon={<ParkingSquare/>} tone="teal" note="Across this facility"/>
+            <StatCard title="Available Spaces" value={available} icon={<CheckCircle2/>} tone="green" note={`${Math.round(available/bays.length*100)}% of total capacity`}/>
+            <StatCard title="Occupied Spaces" value={occupied} icon={<CarFront/>} tone="rose" note="Currently parked"/>
+            <StatCard title="Active Sessions" value={occupied} icon={<Clock3/>} tone="violet" note="↑ 12% from yesterday"/>
+          </section>
+          <section className="dashboard-grid">
+            <div className="card map-card">
+              <div className="card-heading"><div><h2>Parking Map</h2><p>Select a bay to view its details.</p></div><span className="live-pill"><i/> LIVE MAP</span></div>
+              <div className="map-tools"><div className="segmented">{['All Slots','Available','Occupied'].map(f=><button key={f} className={filter===f?'chosen':''} onClick={()=>setFilter(f)}>{f}</button>)}</div><div className="selects"><label><SlidersHorizontal size={15}/><select value={floor} onChange={e=>{setFloor(e.target.value);setSelected(null)}}><option>Ground level</option><option>Upper level</option></select><ChevronDown size={14}/></label><label><MapPin size={15}/><select value={facility} onChange={e=>{setFacility(e.target.value);setSelected(null)}}><option>Kigali City Parking</option><option>Remera Parking</option></select><ChevronDown size={14}/></label></div></div>
+              <div className="parking-lot"><div className="lot-meta"><span>{floor} <b>·</b> Zones A–F</span><span>{visibleBays.length} of 24 spaces</span></div><div className="bay-grid">{visibleBays.map(b=><button key={b.id} className={`bay ${b.status} ${selected?.id===b.id?'selected':''}`} onClick={()=>setSelected(b)}><b>{b.id}</b>{b.status==='occupied'?<><CarFront className="car-icon" size={24}/><span className="plate">{b.plate}</span></>:<><span className="bay-plus"><Plus size={17}/></span><span className="bay-state">Available</span></>}</button>)}</div><div className="entry-lane"><ArrowDownRight size={15}/> Entry lane <span/></div></div>
+              <div className="map-footer"><div className="legend"><span><i className="legend-dot available-dot"/> Available</span><span><i className="legend-dot occupied-dot"/> Occupied</span></div><button className="text-button" onClick={()=>{setFilter('All Slots');setSearch('');setSelected(null)}}>View all slots <ArrowRight size={15}/></button></div>
+              {selected&&<div className="bay-detail"><div className={`detail-icon ${selected.status}`}><CarFront size={19}/></div><div className="detail-main"><b>Bay {selected.id}</b><span>{selected.status==='available'?'Ready for a vehicle':`${selected.plate} · ${selected.type||'Vehicle'}`}</span></div><span className={`status-badge ${selected.status}`}>{selected.status}</span><button className="detail-close" onClick={()=>setSelected(null)} aria-label="Close bay details"><X size={16}/></button>{selected.status==='available'&&<button className="small-primary" onClick={()=>{setForm({...form,bay:selected.id});setModal(true)}}>Register vehicle</button>}</div>}
+            </div>
+            <aside className="insights-column"><div className="card summary-card"><div className="facility-name"><MapPin size={16}/>{facility}</div><h2>Parking Summary</h2><div className="summary-body"><div className="donut" style={{'--occupancy':`${Math.round(occupied/bays.length*100)}%`}}><div><b>{Math.round(occupied/bays.length*100)}%</b><span>Occupied</span></div></div><div className="summary-legend"><div><i className="available-dot"/><span>Available</span><b>{available}</b></div><div><i className="occupied-dot"/><span>Occupied</span><b>{occupied}</b></div><div><i className="capacity-dot"/><span>Capacity</span><b>{bays.length}</b></div></div></div><div className="occupancy-foot"><span>Occupancy rate</span><b>{Math.round(occupied/bays.length*100)}%</b><div className="progress"><i style={{width:`${occupied/bays.length*100}%`}}/></div></div></div>
+              <div className="card arrivals-card"><div className="section-title"><div><h2>Vehicle Arrivals</h2><p>Check-ins by hour · Kigali time</p></div><button className="more-button" aria-label="More arrival options"><MoreHorizontal size={19}/></button></div><div className="chart"><div className="chart-y"><span>8</span><span>6</span><span>4</span><span>2</span><span>0</span></div><div className="chart-area"><div className="chart-grid-lines"><i/><i/><i/><i/><i/></div><div className="bars">{arrivalData.map((n,i)=><div className="bar-column" key={arrivalTimes[i]}><div className="bar-value">{n}</div><div className="bar" style={{height:`${n/8*100}%`}}/><span>{arrivalTimes[i]}</span></div>)}</div></div></div></div>
+              <div className="card activity-card"><div className="section-title"><div><h2>Activity Log</h2><p>Recent vehicle check-ins</p></div><Activity size={17} className="activity-icon"/></div><div className="activity-list">{bays.filter(b=>b.status==='occupied').slice(0,4).map((b,i)=><button className="activity-item" key={b.id} onClick={()=>setSelected(b)}><span className="activity-car"><CarFront size={16}/></span><span className="activity-info"><b>{b.plate}<em>·</em>{b.id}</b><small>{b.type||'Vehicle'}</small></span><time>{b.time||`${String(8-i).padStart(2,'0')}:00 AM`}</time><ArrowRight size={14} className="activity-arrow"/></button>)}</div><button className="all-sessions" onClick={()=>setPage('Active Sessions')}>View all sessions <ArrowRight size={15}/></button></div></aside>
+          </section>
+        </>:page==='Active Sessions'?<><section className="subpage-head"><div><div className="eyebrow">LIVE OPERATIONS</div><h1>Active Sessions</h1><p>Vehicles currently parked at {facility}.</p></div><button className="primary" onClick={()=>setModal(true)}><Plus size={18}/> Register Vehicle</button></section><div className="session-stats"><div><span>Active now</span><b>{occupied}</b></div><div><span>Spaces available</span><b>{available}</b></div><div><span>Today's check-ins</span><b>30</b></div></div><div className="card table-card"><div className="table-head"><div><h2>Parked vehicles</h2><p>{shownSessions.length} active sessions</p></div><span className="live-pill"><i/> LIVE</span></div><div className="table-scroll"><table><thead><tr><th>VEHICLE</th><th>PARKING BAY</th><th>TYPE</th><th>CHECK-IN</th><th>STATUS</th><th></th></tr></thead><tbody>{shownSessions.map(b=><tr key={b.id}><td><span className="table-car"><CarFront size={16}/></span><b>{b.plate}</b></td><td><span className="bay-chip">{b.id}</span></td><td>{b.type||'Sedan'}</td><td>{b.time||'08:00 AM'}</td><td><span className="status-badge occupied">Parked</span></td><td><button className="checkout" onClick={()=>{setBays(prev=>prev.map(x=>x.id===b.id?{...x,status:'available',plate:null,type:null,time:null}:x));setSelected(null)}}><LogOut size={14}/> Check out</button></td></tr>)}</tbody></table>{shownSessions.length===0&&<div className="empty-state">No active sessions match your search.</div>}</div></div></>:page==='Vehicle Entry'?<section className="subpage-head"><div><div className="eyebrow">PARKING OPERATIONS</div><h1>Vehicle Entry</h1><p>Register an arriving vehicle and assign an available parking bay.</p></div><button className="primary" onClick={()=>setModal(true)}><Plus size={18}/> Register Vehicle</button><div className="card entry-info"><TicketCheck/><div><b>Quick vehicle registration</b><p>Capture the vehicle plate, type and bay to start a parking session.</p></div><button className="text-button" onClick={()=>setModal(true)}>Open form <ArrowRight size={15}/></button></div></section>:<section className="subpage-head"><div><div className="eyebrow">PARKFLOW WORKSPACE</div><h1>{page}</h1><p>{page==='Settings'?'Manage your profile and facility preferences.':'Find answers and support for your parking operations.'}</p></div><div className="card placeholder-card"><span className="placeholder-icon">{page==='Settings'?<Settings/>:<CircleHelp/>}</span><h2>{page==='Settings'?'Workspace settings':'How can we help?'}</h2><p>{page==='Settings'?'You are signed in as Alex Mugisha, Attendant at '+facility+'.':'Browse the parking map and active sessions, or contact your facility administrator.'}</p><button className="secondary" onClick={()=>setPage('Dashboard')}>Back to dashboard</button></div></section>}
+        <footer className="page-footer"><span>© 2026 ParkFlow. Parking, made simple.</span><span>{facility} <i/> Africa/Kigali</span></footer>
+      </div>
+    </main>
+    {modal&&<div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setModal(false)}}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div className="modal-head"><div><span className="modal-icon"><CarFront size={20}/></span><div><h2 id="modal-title">Register a vehicle</h2><p>Start a new parking session.</p></div></div><IconButton label="Close dialog" onClick={()=>setModal(false)}><X size={18}/></IconButton></div><form onSubmit={submitVehicle}><label className="field-label"><span className="field-caption">Vehicle registration <b>*</b></span><input autoFocus required placeholder="e.g. RAD 123 A" value={form.plate} onChange={e=>setForm({...form,plate:e.target.value})}/></label><div className="form-row"><label className="field-label"><span className="field-caption">Vehicle type</span><select value={form.vehicle} onChange={e=>setForm({...form,vehicle:e.target.value})}><option>Sedan</option><option>SUV</option><option>Hatchback</option><option>Motorcycle</option><option>Van</option></select></label><label className="field-label"><span className="field-caption">Parking bay</span><select value={form.bay} onChange={e=>setForm({...form,bay:e.target.value})}><option value="">Auto-assign available</option>{bays.filter(b=>b.status==='available').map(b=><option key={b.id} value={b.id}>{b.id}</option>)}</select></label></div><label className="field-label"><span className="field-caption">Driver name <small>Optional</small></span><input placeholder="Enter driver's name" value={form.owner} onChange={e=>setForm({...form,owner:e.target.value})}/></label><div className="modal-note"><CheckCircle2 size={16}/><span>{available} parking spaces are available at {facility}.</span></div><div className="modal-actions"><button type="button" className="secondary" onClick={()=>setModal(false)}>Cancel</button><button className="primary" type="submit"><Check size={17}/> Start session</button></div></form></section></div>}
+  </div>
+}
+function StatCard({title,value,icon,tone,note}){return <article className="card stat-card"><div className={`stat-icon ${tone}`}>{icon}</div><div className="stat-copy"><span>{title}</span><b>{value}</b><small>{note}</small></div></article>}
+
+createRoot(document.getElementById('root')).render(<React.StrictMode><App/></React.StrictMode>);
