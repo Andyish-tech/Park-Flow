@@ -84,3 +84,5 @@ h1, h2, h3, .brand, .brand-symbol, .stat-copy b,
 @media (max-width: 760px) {
   .slots-toolbar { grid-template-columns: 1fr; }
 }
+
+.login-hero{background:#edf4f2;color:#192b3e}.hero-copy p{color:#65778a}.hero-copy>span{color:#187f76}.hero-location{background:#fff;color:#40576b;border-color:#d9e4e1;box-shadow:0 2px 8px rgba(25,43,62,.04)}.hero-dots i{background:#a8bbb7}.hero-dots i:first-child{background:#187f76}.login-hero .hero-grid{display:none}
