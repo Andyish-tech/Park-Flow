@@ -33,9 +33,18 @@ export function createApp({ checkDatabase = checkDatabaseConnection } = {}) {
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
   app.use('/api/v1', createHealthRouter(checkDatabase));
   app.use('/api/v1/auth', authRoutes);
+  app.use('/api/v1/facilities', facilityRoutes);
+  app.use('/api/v1/users', userRoutes);
+  app.use('/api/v1', parkingSlotRoutes);
+  app.use('/api/v1', vehicleRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;
 }
 
 export const app = createApp();
+import facilityRoutes from './modules/facilities/facility.routes.js';
+import userRoutes from './modules/users/user.routes.js';
+import parkingSlotRoutes from './modules/parking-slots/slot.routes.js';
+import vehicleRoutes from './modules/vehicles/vehicle.routes.js';
+
